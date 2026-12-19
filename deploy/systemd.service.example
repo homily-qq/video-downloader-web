@@ -1,0 +1,21 @@
+[Unit]
+Description=Video Downloader Web Backend (FastAPI / Uvicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=www-data
+Group=www-data
+Type=simple
+WorkingDirectory=/opt/video-downloader-web
+EnvironmentFile=-/opt/video-downloader-web/.env
+ExecStart=/opt/video-downloader-web/.venv/bin/uvicorn app:app --host 127.0.0.1 --port 8210 --no-access-log
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+MemoryMax=1G
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

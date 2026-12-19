@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="format-detection" content="telephone=no">
+<title>Video Downloader · 视频号 / 抖音 / TikTok / YouTube / X / Instagram</title>
+<meta name="description" content="粘贴视频分享链接，一键解析并保存视频到手机相册或电脑文件夹，支持视频号、抖音、TikTok、YouTube、X、Instagram。">
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text2: #64748b;
+    --text3: #94a3b8;
+    --line: #e4e9f2;
+    --field: #f7f9fc;
+    --primary: #4f46e5;
+    --primary2: #2563eb;
+    --primary-soft: rgba(79, 70, 229, .08);
+    --danger-bg: #fef2f2;
+    --danger-line: #fecaca;
+    --danger-text: #b91c1c;
+    --ok-bg: #ecfdf5;
+    --ok-text: #047857;
+    --shadow: 0 22px 48px -24px rgba(30, 41, 59, .32), 0 6px 16px -8px rgba(30, 41, 59, .10);
+    --radius: 22px;
+    --lite: rgba(255, 255, 255, .62);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0a0f1d;
+      --card: #121a2c;
+      --text: #e9eefb;
+      --text2: #93a3c0;
+      --text3: #6b7c9c;
+      --line: #22304a;
+      --field: #0f1729;
+      --primary-soft: rgba(129, 140, 248, .14);
+      --danger-bg: #2a1416;
+      --danger-line: #5b2327;
+      --danger-text: #fca5a5;
+      --ok-bg: #0d2a20;
+      --ok-text: #6ee7b7;
+      --shadow: 0 24px 50px -24px rgba(0, 0, 0, .75), 0 6px 16px -8px rgba(0, 0, 0, .45);
+      --lite: rgba(255, 255, 255, .035);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(620px 420px at 8% -8%, rgba(99, 102, 241, .20), transparent 62%),
+      radial-gradient(520px 380px at 100% 2%, rgba(14, 165, 233, .16), transparent 62%),
+      radial-gradient(560px 420px at 50% 112%, rgba(168, 85, 247, .10), transparent 62%);
+    pointer-events: none;
+  }
+  .wrap {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: calc(22px + env(safe-area-inset-top)) 18px calc(34px + env(safe-area-inset-bottom));
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    color: var(--text2);
+  }
+  .logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: linear-gradient(135deg, #4f46e5, #2563eb);
+    box-shadow: 0 8px 18px -8px rgba(79, 70, 229, .75);
+  }
+  .logo svg { width: 17px; height: 17px; }
+  .hero { margin: 20px 2px 18px; }
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(27px, 7.2vw, 34px);
+    line-height: 1.22;
+    font-weight: 800;
+    letter-spacing: -.6px;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(100deg, #4f46e5, #2563eb 55%, #0ea5e9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p {
+    margin: 10px 0 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--text2);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+  }
+  .hidden { display: none !important; }
+  .banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 11px 13px;
+    border-radius: 14px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  @media (prefers-color-scheme: dark) {
+    .banner { background: #2a1c0e; border-color: #5a3a16; color: #fdba74; }
+  }
+  .banner svg { flex: none; width: 17px; height: 17px; margin-top: 2px; }
+  .field { position: relative; }
+  #urlInput {
+    width: 100%;
+    min-height: 98px;
+    resize: none;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    background: var(--field);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.55;
+    padding: 14px 16px 48px;
+    outline: none;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    -webkit-appearance: none;
+  }
+  #urlInput::placeholder { color: var(--text3); }
+  #urlInput:focus {
+    border-color: rgba(79, 70, 229, .65);
+    background: var(--card);
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, .12);
+  }
+  .paste-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .12s ease, background .18s ease;
+  }
+  .paste-btn svg { width: 15px; height: 15px; }
+  .paste-btn:active { transform: scale(.95); }
+  .btn-primary {
+    width: 100%;
+    height: 52px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--primary), var(--primary2));
+    color: #fff;
+    font-family: inherit;
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    cursor: pointer;
+    box-shadow: 0 14px 26px -12px rgba(79, 70, 229, .75);
+    transition: transform .12s ease, box-shadow .18s ease, opacity .18s ease, filter .18s ease;
+  }
+  .btn-primary svg { width: 19px; height: 19px; }
+  .btn-primary:active:not(:disabled) { transform: scale(.985); }
+  .btn-primary:disabled { opacity: .62; cursor: default; box-shadow: none; }
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.4px solid rgba(255, 255, 255, .35);
+    border-top-color: #fff;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hint {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+  .hint code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-line);
+    color: var(--danger-text);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .alert svg { flex: none; width: 17px; height: 17px; margin-top: 2px; }
+  .result-card {
+    margin-top: 16px;
+    padding: 13px;
+    animation: rise .32s cubic-bezier(.2, .8, .2, 1);
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .player-wrap {
+    position: relative;
+    background: #000;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    min-height: 180px;
+  }
+  .player-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    padding: 18px;
+    background: #0b1220;
+    color: #e2e8f0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .loading-bar {
+    width: min(220px, 72%);
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .16);
+    overflow: hidden;
+  }
+  .loading-bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #818cf8, #38bdf8);
+    transition: width .3s ease;
+  }
+  .player-wrap.highlight { animation: pulseRing 1.2s ease 2; }
+  @keyframes pulseRing {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+    50% { box-shadow: 0 0 0 5px rgba(79, 70, 229, .45); }
+  }
+  .long-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.55;
+  }
+  .long-hint svg { flex: none; width: 15px; height: 15px; margin-top: 1px; }
+  .long-hint.wx {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+  }
+  @media (prefers-color-scheme: dark) {
+    .long-hint.wx { background: #2a1c0e; border-color: #5a3a16; color: #fdba74; }
+  }
+  #video {
+    width: 100%;
+    max-height: 60vh;
+    display: block;
+    background: #000;
+    object-fit: contain;
+  }
+  .meta { padding: 12px 3px 2px; }
+  .chips { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .chip.muted {
+    background: var(--field);
+    color: var(--text2);
+    border: 1px solid var(--line);
+    font-weight: 600;
+  }
+  #title {
+    margin: 9px 0 5px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+  }
+  .author {
+    font-size: 13.5px;
+    color: var(--text2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .actions { margin-top: 13px; }
+  .actions .btn-primary { margin-top: 0; }
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--field);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .progress-bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--primary), #0ea5e9);
+    transition: width .18s ease;
+  }
+  .progress.indeterminate .progress-bar i {
+    width: 38%;
+    animation: slide 1.1s ease-in-out infinite;
+  }
+  @keyframes slide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(300%); }
+  }
+  #progressText { min-width: 42px; text-align: right; font-size: 12.5px; color: var(--text2); font-variant-numeric: tabular-nums; }
+  .sub-actions { display: flex; gap: 10px; margin-top: 10px; }
+  .btn-ghost {
+    flex: 1;
+    height: 44px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .16s ease, transform .12s ease;
+  }
+  .btn-ghost:active { transform: scale(.98); background: var(--field); }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .step {
+    padding: 12px 8px 11px;
+    border-radius: 16px;
+    background: var(--lite);
+    border: 1px solid var(--line);
+    text-align: center;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text2);
+  }
+  .step b {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin: 0 auto 7px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .tips {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: var(--lite);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--text2);
+  }
+  .tips h3 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tips h3 svg { width: 15px; height: 15px; color: var(--primary); }
+  .tips ul { margin: 0; padding-left: 17px; }
+  .tips li { margin: 2px 0; }
+  .tips li b { color: var(--text); font-weight: 600; }
+  footer {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--text3);
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(26px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    max-width: min(86vw, 460px);
+    padding: 11px 17px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, .92);
+    color: #fff;
+    font-size: 13.5px;
+    line-height: 1.5;
+    text-align: center;
+    box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s ease, transform .22s ease;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, .58);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    animation: fadeIn .18s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-card {
+    width: 100%;
+    max-width: 360px;
+    padding: 22px 20px 18px;
+    border-radius: 22px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    animation: rise .26s cubic-bezier(.2, .8, .2, 1);
+  }
+  .modal-icon {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 12px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: #fff7ed;
+    color: #ea580c;
+  }
+  @media (prefers-color-scheme: dark) {
+    .modal-icon { background: #2a1c0e; color: #fdba74; }
+  }
+  .modal-icon svg { width: 24px; height: 24px; }
+  .modal-card h3 {
+    margin: 0 0 8px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+  .modal-card p {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    color: var(--text2);
+    text-align: center;
+  }
+  .modal-steps {
+    margin: 0 0 16px;
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--text);
+  }
+  .modal-steps b { font-weight: 800; }
+  .modal-actions { display: flex; flex-direction: column; gap: 9px; }
+  .modal-actions .btn-primary { margin-top: 0; height: 48px; font-size: 15.5px; }
+  .modal-actions .btn-ghost { height: 44px; width: 100%; }
+  .sheet-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 130;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(15, 23, 42, .55);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    animation: fadeIn .18s ease;
+  }
+  .sheet {
+    width: 100%;
+    max-width: 560px;
+    padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    box-shadow: 0 -18px 50px -20px rgba(0, 0, 0, .45);
+    animation: sheetUp .26s cubic-bezier(.2, .8, .2, 1);
+  }
+  @keyframes sheetUp {
+    from { transform: translateY(40px); opacity: .5; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .sheet-handle {
+    width: 40px;
+    height: 4px;
+    margin: 4px auto 14px;
+    border-radius: 999px;
+    background: var(--line);
+  }
+  .sheet h3 {
+    margin: 0 0 8px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+  .sheet-desc {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--text2);
+    text-align: center;
+    white-space: pre-line;
+  }
+  .sheet-actions { display: flex; flex-direction: column; gap: 9px; }
+  .sheet-actions .btn-primary { margin-top: 0; height: 50px; font-size: 16px; }
+  .sheet-actions .btn-ghost { height: 44px; width: 100%; }
+  .sheet-tip {
+    margin: 11px 0 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text2);
+    text-align: center;
+  }
+  @media (max-width: 360px) {
+    .step { font-size: 11.5px; padding: 10px 5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5L16.5 11"/><path d="M5 19.5h14"/></svg>
+    </span>
+    <span>Video Downloader · 视频下载</span>
+  </header>
+
+  <section class="hero">
+    <h1>六大平台视频<br><span class="grad">一键解析下载</span></h1>
+    <p>支持视频号、抖音、TikTok、YouTube、X、Instagram。粘贴分享链接，手机直接存相册，电脑可保存到指定文件夹。</p>
+  </section>
+
+  <div id="wxBanner" class="banner hidden" role="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>
+    <span>当前在微信内打开：请长按视频画面选择「保存视频」；若没有该选项，请点右上角「···」→「在浏览器打开」后再保存。</span>
+  </div>
+
+  <section class="card input-card">
+    <div class="field">
+      <textarea id="urlInput" rows="3" maxlength="4000" placeholder="粘贴视频号、抖音、TikTok、YouTube、X 或 Instagram 的分享链接，也可以直接粘贴整段分享文案…" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="go" aria-label="视频分享链接"></textarea>
+      <button id="pasteBtn" class="paste-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="11" height="16" rx="2.5"/><path d="M16 4.5h1.5A2.5 2.5 0 0 1 20 7v11.5"/><path d="M5 8v11a2 2 0 0 0 2 2h9"/></svg>
+        <span>粘贴</span>
+      </button>
+    </div>
+    <button id="parseBtn" class="btn-primary" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></svg>
+      <span id="parseBtnText">提取视频</span>
+    </button>
+    <div class="hint">支持视频号、抖音、TikTok、YouTube、X、Instagram 分享链接</div>
+  </section>
+
+  <div id="alert" class="alert hidden" role="alert">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>
+    <span id="alertText"></span>
+  </div>
+
+  <section id="result" class="card result-card hidden" aria-live="polite">
+    <div class="player-wrap">
+      <video id="video" controls playsinline webkit-playsinline preload="metadata"></video>
+      <div id="playerLoading" class="player-loading hidden" aria-live="polite">
+        <div class="spinner"></div>
+        <div id="loadingText">正在准备视频…</div>
+        <div class="loading-bar"><i id="loadingBar"></i></div>
+      </div>
+    </div>
+    <div id="longPressHint" class="long-hint hidden" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10"/><path d="M12 10V4.5a1.5 1.5 0 0 1 3 0V10"/><path d="M15 10V6a1.5 1.5 0 0 1 3 0v7.5c0 3.6-2.4 6.5-6 6.5-2.8 0-4.4-1.4-5.8-4.2L4.6 12a1.5 1.5 0 0 1 2.6-1.5L9 13"/></svg>
+      <span id="longPressHintText">长按视频画面，选择「保存视频」即可存入相册</span>
+    </div>
+    <div class="meta">
+      <div class="chips">
+        <span id="platformChip" class="chip">视频号</span>
+        <span id="durationChip" class="chip muted hidden"></span>
+      </div>
+      <h2 id="title"></h2>
+      <div class="author" id="author"></div>
+    </div>
+    <div class="actions">
+      <button id="saveBtn" class="btn-primary" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5L16.5 11"/><path d="M5 19.5h14"/></svg>
+        <span id="saveBtnText">保存到相册</span>
+      </button>
+      <div id="progressWrap" class="progress hidden">
+        <div class="progress-bar"><i id="progressBar"></i></div>
+        <span id="progressText">0%</span>
+      </div>
+      <div class="sub-actions">
+        <button id="resetBtn" class="btn-ghost" type="button">重新解析</button>
+        <a id="openLink" class="btn-ghost" href="#" target="_blank" rel="noopener">新窗口打开</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps" aria-label="使用步骤">
+    <div class="step"><b>1</b>复制视频分享链接</div>
+    <div class="step"><b>2</b>粘贴并点击「提取视频」</div>
+    <div class="step"><b>3</b>手机存相册 / 电脑存文件夹</div>
+  </section>
+
+  <section class="tips">
+    <h3>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-4 10.5c.6.5 1 1.3 1 2.1V16h6v-.4c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/><path d="M9.5 19.5h5"/><path d="M10.5 21.5h3"/></svg>
+      保存说明
+    </h3>
+    <ul>
+      <li><b>手机浏览器：</b>点击「保存到相册」，按弹窗提示保存。iPhone 会在系统分享面板选择「存储视频」直接存入相册；安卓会下载到手机，可在相册「下载」中查看，也可长按视频画面保存。</li>
+      <li><b>微信内打开：</b>长按视频画面，在弹出菜单中选择「保存视频」即可存入相册；若没有该选项，请点右上角「···」→「在浏览器打开」后再保存。</li>
+      <li><b>电脑：</b>Chrome / Edge 点击「下载到指定目录」可自选保存位置和文件名；其他浏览器会保存到默认下载文件夹。</li>
+      <li><b>海外平台：</b>支持 TikTok、YouTube、X、Instagram 的公开视频，私密或需要登录的内容无法下载；长视频准备时间会稍长。</li>
+      <li><b>提示：</b>解析后的下载链接约 30 分钟内有效，过期请重新提取。</li>
+    </ul>
+  </section>
+
+  <footer>
+    仅供个人学习与备份使用，请尊重原作者版权，勿用于商业传播<br>
+    Video Downloader Web · MIT License
+  </footer>
+</main>
+<div id="saveSheet" class="sheet-mask hidden" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <h3 id="sheetTitle">保存到相册</h3>
+    <p id="sheetDesc" class="sheet-desc"></p>
+    <div class="sheet-actions">
+      <button id="sheetPrimary" class="btn-primary" type="button">保存到相册</button>
+      <button id="sheetSecondary" class="btn-ghost hidden" type="button"></button>
+      <button id="sheetClose" class="btn-ghost" type="button">取消</button>
+    </div>
+    <p id="sheetTip" class="sheet-tip hidden"></p>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var basePath = location.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
+  var apiBase = basePath + '/api';
+  var input = $('urlInput');
+  var pasteBtn = $('pasteBtn');
+  var parseBtn = $('parseBtn');
+  var parseBtnText = $('parseBtnText');
+  var alertBox = $('alert');
+  var alertText = $('alertText');
+  var resultBox = $('result');
+  var video = $('video');
+  var platformChip = $('platformChip');
+  var durationChip = $('durationChip');
+  var titleEl = $('title');
+  var authorEl = $('author');
+  var saveBtn = $('saveBtn');
+  var saveBtnText = $('saveBtnText');
+  var progressWrap = $('progressWrap');
+  var progressBar = $('progressBar');
+  var progressText = $('progressText');
+  var resetBtn = $('resetBtn');
+  var openLink = $('openLink');
+  var toastEl = $('toast');
+  var wxBanner = $('wxBanner');
+  var playerLoading = $('playerLoading');
+  var loadingText = $('loadingText');
+  var loadingBar = $('loadingBar');
+  var saveSheet = $('saveSheet');
+  var sheetTitle = $('sheetTitle');
+  var sheetDesc = $('sheetDesc');
+  var sheetPrimary = $('sheetPrimary');
+  var sheetSecondary = $('sheetSecondary');
+  var sheetClose = $('sheetClose');
+  var sheetTip = $('sheetTip');
+  var longPressHint = $('longPressHint');
+  var longPressHintText = $('longPressHintText');
+  var playerWrap = document.querySelector('.player-wrap');
+
+  var UA = navigator.userAgent || '';
+  var isWeChat = /MicroMessenger/i.test(UA);
+  var isIOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(UA);
+  var isMobile = isIOS || isAndroid || /Mobile|HarmonyOS/i.test(UA);
+  var hasFS = typeof window.showSaveFilePicker === 'function';
+  var supportsFileShare = (function () {
+    try {
+      if (!navigator.canShare || !navigator.share) return false;
+      var probe = new File([new Blob([new Uint8Array([0])], { type: 'video/mp4' })], 'video.mp4', { type: 'video/mp4' });
+      return navigator.canShare({ files: [probe] });
+    } catch (e) {
+      return false;
+    }
+  })();
+  var sheetAction = null;
+
+  var current = null;
+  var cachedFile = null;
+  var cachedToken = null;
+  var busy = false;
+  var toastTimer = null;
+  var parseController = null;
+  var statusTimer = null;
+  var statusController = null;
+
+  if (isWeChat) wxBanner.classList.remove('hidden');
+  if (isMobile) saveBtnText.textContent = '保存到相册';
+  else if (hasFS) saveBtnText.textContent = '下载到指定目录';
+  else saveBtnText.textContent = '下载视频';
+
+  function toast(msg, ms) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 2600);
+  }
+
+  function showAlert(msg) {
+    alertText.textContent = msg;
+    alertBox.classList.remove('hidden');
+  }
+
+  function clearAlert() {
+    alertBox.classList.add('hidden');
+    alertText.textContent = '';
+  }
+
+  function extractUrl(text) {
+    var m = String(text || '').match(/https?:\/\/[^\s<>"'，。！？、；：）)】\]】]+/i);
+    if (!m) return '';
+    return m[0].replace(/[.,;!?)\]}'"]+$/, '');
+  }
+
+  function setLoading(on) {
+    parseBtn.disabled = on;
+    parseBtnText.textContent = on ? '正在解析…' : '提取视频';
+    var old = parseBtn.querySelector('.spinner');
+    var svg = parseBtn.querySelector('svg');
+    if (on) {
+      if (svg) svg.style.display = 'none';
+      if (!old) {
+        var sp = document.createElement('span');
+        sp.className = 'spinner';
+        parseBtn.insertBefore(sp, parseBtnText);
+      }
+    } else {
+      if (svg) svg.style.display = '';
+      if (old) old.remove();
+    }
+  }
+
+  function setProgress(ratio, text) {
+    progressWrap.classList.remove('hidden');
+    if (ratio === null) {
+      progressWrap.classList.add('indeterminate');
+      progressBar.style.width = '';
+      progressText.textContent = text || '';
+    } else {
+      progressWrap.classList.remove('indeterminate');
+      var pct = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+      progressBar.style.width = pct + '%';
+      progressText.textContent = pct + '%';
+    }
+  }
+
+  function hideProgress() {
+    progressWrap.classList.add('hidden');
+    progressWrap.classList.remove('indeterminate');
+    progressBar.style.width = '0%';
+    progressText.textContent = '';
+  }
+
+  function fmtDuration(sec) {
+    if (!isFinite(sec) || sec <= 0) return '';
+    sec = Math.round(sec);
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function resetView(keepInput) {
+    current = null;
+    cachedFile = null;
+    cachedToken = null;
+    busy = false;
+    stopStatusPoll();
+    if (parseController) { try { parseController.abort(); } catch (e) {} parseController = null; }
+    try { video.pause(); } catch (e) {}
+    video.removeAttribute('src');
+    video.removeAttribute('poster');
+    video.classList.remove('hidden');
+    video.load();
+    playerLoading.classList.add('hidden');
+    longPressHint.classList.add('hidden');
+    longPressHint.classList.remove('wx');
+    if (playerWrap) playerWrap.classList.remove('highlight');
+    closeSheet();
+    resultBox.classList.add('hidden');
+    saveBtn.disabled = false;
+    saveBtnText.textContent = isMobile ? '保存到相册' : (hasFS ? '下载到指定目录' : '下载视频');
+    hideProgress();
+    durationChip.classList.add('hidden');
+    clearAlert();
+    if (!keepInput) input.value = '';
+  }
+
+  function setSaveLabel() {
+    saveBtnText.textContent = isMobile ? '保存到相册' : (hasFS ? '下载到指定目录' : '下载视频');
+  }
+
+  function stopStatusPoll() {
+    clearTimeout(statusTimer);
+    statusTimer = null;
+    if (statusController) { try { statusController.abort(); } catch (e) {} statusController = null; }
+  }
+
+  function updateLoading(pct, state) {
+    var p = Math.max(0, Math.min(99, Number(pct) || 0));
+    loadingBar.style.width = p + '%';
+    if (state === 'queued') loadingText.textContent = '排队中，请稍候…';
+    else if (p > 0) loadingText.textContent = '正在准备视频… ' + p + '%';
+    else loadingText.textContent = '正在准备视频…';
+  }
+
+  function failPrepare(msg) {
+    stopStatusPoll();
+    playerLoading.classList.add('hidden');
+    video.classList.remove('hidden');
+    resultBox.classList.add('hidden');
+    saveBtn.disabled = false;
+    setSaveLabel();
+    showAlert(msg || '视频准备失败，请稍后再试');
+    try { alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
+
+  function markVideoReady(d) {
+    playerLoading.classList.add('hidden');
+    video.classList.remove('hidden');
+    video.poster = d.cover || '';
+    video.src = d.media;
+    openLink.href = d.media;
+    openLink.removeAttribute('aria-disabled');
+    openLink.style.opacity = '';
+    openLink.style.pointerEvents = '';
+    if (isMobile) {
+      longPressHint.classList.remove('hidden');
+      longPressHint.classList.toggle('wx', isWeChat);
+      longPressHintText.textContent = isWeChat
+        ? '微信内：长按视频画面 → 选择「保存视频」，即可直接存入相册'
+        : '长按视频画面，选择「保存视频 / 存储到相册」也可以保存';
+    } else {
+      longPressHint.classList.add('hidden');
+    }
+    saveBtn.disabled = false;
+    setSaveLabel();
+    d.ready = true;
+  }
+
+  function startStatusPoll(d) {
+    stopStatusPoll();
+    var token = d.token;
+    var url = d.status || (apiBase + '/status/' + encodeURIComponent(token));
+    async function poll() {
+      if (!current || current.token !== token) return;
+      statusController = new AbortController();
+      try {
+        var res = await fetch(url, { cache: 'no-store', signal: statusController.signal });
+        var json = null;
+        try { json = await res.json(); } catch (e) {}
+        if (!current || current.token !== token) return;
+        if (res.status === 404) {
+          failPrepare((json && json.message) || '下载链接已过期，请重新解析');
+          return;
+        }
+        if (res.ok && json && json.ok) {
+          var data = json.data || {};
+          if (data.status === 'ready') {
+            markVideoReady(d);
+            return;
+          }
+          if (data.status === 'error') {
+            failPrepare(data.message || '视频准备失败，请稍后再试');
+            return;
+          }
+          updateLoading(data.progress || 0, data.status);
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      statusTimer = setTimeout(poll, 1200);
+    }
+    updateLoading(0, 'queued');
+    statusTimer = setTimeout(poll, 400);
+  }
+
+  function openSheet(opts) {
+    opts = opts || {};
+    sheetTitle.textContent = opts.title || '保存到相册';
+    if (opts.desc) {
+      sheetDesc.textContent = opts.desc;
+      sheetDesc.classList.remove('hidden');
+    } else {
+      sheetDesc.textContent = '';
+      sheetDesc.classList.add('hidden');
+    }
+    if (opts.primaryText) {
+      sheetPrimary.textContent = opts.primaryText;
+      sheetPrimary.classList.remove('hidden');
+      sheetAction = opts.onPrimary || null;
+    } else {
+      sheetPrimary.classList.add('hidden');
+      sheetAction = null;
+    }
+    if (opts.secondaryText) {
+      sheetSecondary.textContent = opts.secondaryText;
+      sheetSecondary.classList.remove('hidden');
+      sheetSecondary.onclick = function () {
+        var fn = opts.onSecondary;
+        closeSheet();
+        if (fn) fn();
+      };
+    } else {
+      sheetSecondary.classList.add('hidden');
+      sheetSecondary.onclick = null;
+    }
+    if (opts.tip) {
+      sheetTip.textContent = opts.tip;
+      sheetTip.classList.remove('hidden');
+    } else {
+      sheetTip.textContent = '';
+      sheetTip.classList.add('hidden');
+    }
+    saveSheet.classList.remove('hidden');
+  }
+
+  function closeSheet() {
+    saveSheet.classList.add('hidden');
+    sheetAction = null;
+  }
+
+  sheetPrimary.addEventListener('click', function () {
+    var fn = sheetAction;
+    if (!fn) return;
+    var result = fn();
+    if (result && typeof result.then === 'function') {
+      result.then(function (keepOpen) {
+        if (keepOpen !== true) closeSheet();
+      });
+    } else {
+      closeSheet();
+    }
+  });
+  sheetClose.addEventListener('click', closeSheet);
+  saveSheet.addEventListener('click', function (e) {
+    if (e.target === saveSheet) closeSheet();
+  });
+
+  async function copyPageLink() {
+    var text = location.href;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        toast('链接已复制，可到浏览器粘贴打开', 3200);
+        return;
+      }
+      throw new Error('unsupported');
+    } catch (e) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (x) {}
+      ta.remove();
+      toast(ok ? '链接已复制，可到浏览器粘贴打开' : '复制失败，请长按地址栏手动复制', 3200);
+    }
+  }
+
+  function focusVideoForLongPress() {
+    try { video.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    if (playerWrap) {
+      playerWrap.classList.remove('highlight');
+      void playerWrap.offsetWidth;
+      playerWrap.classList.add('highlight');
+      setTimeout(function () { playerWrap.classList.remove('highlight'); }, 2600);
+    }
+    toast('长按视频画面，选择「保存视频」即可存入相册', 3600);
+  }
+
+  // ---------- 粘贴 ----------
+  pasteBtn.addEventListener('click', async function () {
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        var text = await navigator.clipboard.readText();
+        if (text && text.trim()) {
+          input.value = text.trim();
+          clearAlert();
+          input.focus();
+          toast('已粘贴，点击「提取视频」');
+        } else {
+          toast('剪贴板是空的，请先复制分享链接');
+        }
+      } else {
+        throw new Error('unsupported');
+      }
+    } catch (e) {
+      input.focus();
+      toast('无法自动读取剪贴板，请长按输入框手动粘贴');
+    }
+  });
+
+  input.addEventListener('input', function () { clearAlert(); });
+
+  // ---------- 解析 ----------
+  async function doParse() {
+    if (parseBtn.disabled) return;
+    clearAlert();
+    var raw = input.value.trim();
+    if (!raw) {
+      showAlert('请先粘贴视频分享链接');
+      input.focus();
+      return;
+    }
+    var url = extractUrl(raw);
+    if (!url) {
+      showAlert('没有识别到链接，请粘贴完整的分享链接或分享文案');
+      return;
+    }
+    if (parseController) { try { parseController.abort(); } catch (e) {} }
+    parseController = new AbortController();
+    setLoading(true);
+    resultBox.classList.add('hidden');
+    hideProgress();
+    try {
+      var res = await fetch(apiBase + '/parse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: url }),
+        signal: parseController.signal
+      });
+      var json = null;
+      try { json = await res.json(); } catch (e) {}
+      if (!res.ok || !json || !json.ok) {
+        var msg = (json && json.message) || '解析失败，请稍后重试';
+        if (res.status === 429) msg = (json && json.message) || '请求太频繁，请稍后再试';
+        showAlert(msg);
+        return;
+      }
+      renderResult(json.data);
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      showAlert('网络连接失败，请检查网络后重试');
+    } finally {
+      setLoading(false);
+      parseController = null;
+    }
+  }
+
+  parseBtn.addEventListener('click', doParse);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      doParse();
+    }
+  });
+
+  function renderResult(d) {
+    current = d;
+    cachedFile = null;
+    cachedToken = null;
+    stopStatusPoll();
+    platformChip.textContent = d.platform_name || '视频';
+    titleEl.textContent = d.title || '未命名视频';
+    authorEl.textContent = d.author ? '作者 · ' + d.author : '';
+    authorEl.classList.toggle('hidden', !d.author);
+    durationChip.classList.add('hidden');
+    video.removeAttribute('src');
+    video.removeAttribute('poster');
+    video.load();
+    if (d.ready === false) {
+      openLink.removeAttribute('href');
+      openLink.setAttribute('aria-disabled', 'true');
+      openLink.style.opacity = '.45';
+      openLink.style.pointerEvents = 'none';
+      video.classList.add('hidden');
+      playerLoading.classList.remove('hidden');
+      updateLoading(0, 'queued');
+      saveBtn.disabled = true;
+      saveBtnText.textContent = '正在准备视频…';
+      resultBox.classList.remove('hidden');
+      startStatusPoll(d);
+    } else {
+      markVideoReady(d);
+      resultBox.classList.remove('hidden');
+    }
+    setTimeout(function () {
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
+  }
+
+  video.addEventListener('loadedmetadata', function () {
+    var txt = fmtDuration(video.duration);
+    if (txt) {
+      durationChip.textContent = '时长 ' + txt;
+      durationChip.classList.remove('hidden');
+    }
+  });
+
+  resetBtn.addEventListener('click', function () {
+    resetView(true);
+    input.focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // ---------- 下载 / 保存 ----------
+  function fileNameOf(d) {
+    return (d && d.filename) || 'video.mp4';
+  }
+
+  async function fetchBlobWithProgress(url, onProgress) {
+    var res = await fetch(url);
+    if (!res.ok) throw new Error('download_failed');
+    var total = Number(res.headers.get('Content-Length')) || 0;
+    var ctype = res.headers.get('Content-Type') || 'video/mp4';
+    if (!res.body || !res.body.getReader) {
+      var b = await res.blob();
+      onProgress && onProgress(1, b.size, b.size);
+      return b;
+    }
+    var reader = res.body.getReader();
+    var chunks = [];
+    var received = 0;
+    while (true) {
+      var r = await reader.read();
+      if (r.done) break;
+      chunks.push(r.value);
+      received += r.value.length;
+      onProgress && onProgress(total ? Math.min(1, received / total) : null, received, total);
+    }
+    return new Blob(chunks, { type: ctype });
+  }
+
+  function triggerAnchorDownload(url, filename) {
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { a.remove(); }, 1500);
+  }
+
+  function canShareFile(file) {
+    try {
+      return !!(file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] }));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function shareCachedFile(d) {
+    var file = cachedFile;
+    if (!canShareFile(file)) {
+      toast('当前浏览器不支持系统分享，请长按视频画面保存', 3200);
+      return Promise.resolve(false);
+    }
+    // 必须在用户点击手势内直接调用 navigator.share，前面不能有 await
+    return navigator.share({ files: [file], title: d.title || '视频' }).then(function () {
+      toast('已打开系统面板，请选择「存储视频 / 保存到相册」', 3600);
+      return false;
+    }).catch(function (err) {
+      if (err && err.name === 'AbortError') {
+        toast('已取消保存');
+        return false;
+      }
+      if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) {
+        toast('请再点一次「保存到相册」', 3200);
+        return true;
+      }
+      toast('系统分享不可用，请长按视频画面保存', 3200);
+      return false;
+    });
+  }
+
+  function downloadCachedFile(d) {
+    if (!cachedFile) return;
+    var url = URL.createObjectURL(cachedFile);
+    triggerAnchorDownload(url, fileNameOf(d));
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    toast('已开始下载，可在相册「下载」或文件管理中查看', 3600);
+  }
+
+  function openWeChatSheet() {
+    openSheet({
+      title: '保存到相册',
+      desc: '请长按上方视频画面，在弹出菜单中选择「保存视频」，即可直接存入手机相册。\n若没有「保存视频」选项，请点右上角「···」→「在浏览器打开」后再保存。',
+      primaryText: '去长按视频保存',
+      onPrimary: function () { closeSheet(); focusVideoForLongPress(); },
+      secondaryText: '复制本页链接',
+      onSecondary: copyPageLink,
+      tip: '长按视频画面约 1 秒，弹出菜单后选择「保存视频」。'
+    });
+  }
+
+  function openMobileSheet(d) {
+    if (isWeChat) {
+      openSheet({
+        title: '视频已准备好',
+        desc: '点击「保存到相册」，在系统面板选择「存储视频」即可存入相册；也可以长按上方视频画面保存。',
+        primaryText: '保存到相册',
+        onPrimary: function () { return shareCachedFile(d); },
+        secondaryText: '长按视频保存',
+        onSecondary: focusVideoForLongPress,
+        tip: '若未弹出系统面板，请长按视频画面选择「保存视频」。'
+      });
+      return;
+    }
+    if (isIOS) {
+      if (canShareFile(cachedFile)) {
+        openSheet({
+          title: '视频已准备好',
+          desc: '点击「保存到相册」，在系统面板选择「存储视频」，视频会直接存入手机相册。',
+          primaryText: '保存到相册',
+          onPrimary: function () { return shareCachedFile(d); },
+          secondaryText: '下载视频文件',
+          onSecondary: function () { downloadCachedFile(d); },
+          tip: '若未弹出系统面板，可长按上方视频画面选择「存储到相册」。'
+        });
+      } else {
+        openSheet({
+          title: '保存到相册',
+          desc: '当前浏览器不支持直接存入相册。请点击「下载视频文件」后到相册/文件中查看，或长按上方视频画面保存。',
+          primaryText: '下载视频文件',
+          onPrimary: function () { downloadCachedFile(d); },
+          secondaryText: '长按视频保存',
+          onSecondary: focusVideoForLongPress,
+          tip: '长按视频画面约 1 秒，弹出菜单后选择保存。'
+        });
+      }
+      return;
+    }
+    // 安卓及其他手机浏览器：下载到手机（多数相册会自动显示「下载」中的视频）
+    var opts = {
+      title: '保存到相册',
+      desc: '点击「开始下载」，视频会保存到手机，可在相册「下载」或文件管理中查看。\n也可以长按上方视频画面，选择「保存视频」直接存入相册。',
+      primaryText: '开始下载',
+      onPrimary: function () { downloadCachedFile(d); },
+      secondaryText: '长按视频保存',
+      onSecondary: focusVideoForLongPress,
+      tip: '长按视频画面约 1 秒，弹出菜单后选择「保存视频」。'
+    };
+    if (supportsFileShare) {
+      opts.secondaryText = '通过系统分享保存';
+      opts.onSecondary = function () {
+        if (!canShareFile(cachedFile)) { focusVideoForLongPress(); return; }
+        openSheet({
+          title: '通过系统分享保存',
+          desc: '在系统分享面板中选择「保存到相册 / 图库」；若没有该选项，可返回使用「开始下载」或长按视频保存。',
+          primaryText: '打开系统分享',
+          onPrimary: function () { return shareCachedFile(d); },
+          secondaryText: '长按视频保存',
+          onSecondary: focusVideoForLongPress
+        });
+      };
+    }
+    openSheet(opts);
+  }
+
+  async function saveMobile(d) {
+    if (isWeChat && !supportsFileShare) {
+      openWeChatSheet();
+      return;
+    }
+    var token = d.token;
+    try {
+      if (!(cachedFile && cachedToken === token)) {
+        busy = true;
+        saveBtn.disabled = true;
+        setProgress(0, '0%');
+        var blob = await fetchBlobWithProgress(d.download, function (ratio) {
+          setProgress(ratio === null ? null : ratio, '');
+        });
+        cachedFile = new File([blob], fileNameOf(d), { type: blob.type || 'video/mp4' });
+        cachedToken = token;
+        hideProgress();
+      }
+      openMobileSheet(d);
+    } catch (e) {
+      hideProgress();
+      if (e && e.name === 'AbortError') return;
+      showAlert('保存失败，请重试；也可以长按视频画面保存');
+    } finally {
+      busy = false;
+      saveBtn.disabled = false;
+    }
+  }
+
+  async function saveDesktop(d) {
+    var name = fileNameOf(d);
+    if (!hasFS) {
+      triggerAnchorDownload(d.download, name);
+      toast('已开始下载，请在浏览器下载目录查看', 3200);
+      return;
+    }
+    var handle;
+    try {
+      handle = await window.showSaveFilePicker({
+        suggestedName: name,
+        types: [{ description: 'MP4 视频', accept: { 'video/mp4': ['.mp4'] } }]
+      });
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      // 不支持或失败 → 默认下载
+      triggerAnchorDownload(d.download, name);
+      toast('已改为浏览器默认下载');
+      return;
+    }
+    busy = true;
+    saveBtn.disabled = true;
+    var writable = null;
+    try {
+      setProgress(0, '0%');
+      var res = await fetch(d.download);
+      if (!res.ok) throw new Error('download_failed');
+      var total = Number(res.headers.get('Content-Length')) || 0;
+      writable = await handle.createWritable();
+      if (!res.body || !res.body.getReader) {
+        await writable.write(await res.blob());
+        await writable.close();
+        setProgress(1, '100%');
+      } else {
+        var reader = res.body.getReader();
+        var received = 0;
+        while (true) {
+          var r = await reader.read();
+          if (r.done) break;
+          await writable.write(r.value);
+          received += r.value.length;
+          setProgress(total ? Math.min(1, received / total) : null, '');
+        }
+        await writable.close();
+      }
+      hideProgress();
+      toast('已保存：' + handle.name, 3200);
+    } catch (e) {
+      if (writable) { try { await writable.abort(); } catch (x) {} }
+      hideProgress();
+      if (e && e.name === 'AbortError') { toast('已取消保存'); return; }
+      showAlert('保存失败，请重试或换一个浏览器');
+    } finally {
+      busy = false;
+      saveBtn.disabled = false;
+    }
+  }
+
+  saveBtn.addEventListener('click', function () {
+    if (!current || busy) return;
+    if (current.ready === false) return;
+    if (isMobile) saveMobile(current);
+    else saveDesktop(current);
+  });
+
+  window.addEventListener('pagehide', function () {
+    stopStatusPoll();
+    if (parseController) { try { parseController.abort(); } catch (e) {} }
+  });
+})();
+</script>
+</body>
+</html>

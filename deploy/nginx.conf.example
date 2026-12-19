@@ -1,0 +1,50 @@
+# Example Nginx reverse proxy snippet for mounting under /download/
+# In your http {} block, define a rate-limit zone:
+#   limit_req_zone $binary_remote_addr zone=video_dl_parse:10m rate=30r/m;
+#
+# And set DOWNLOAD_API_PREFIX=/download/api in your backend .env.
+
+location = /download {
+    return 301 /download/;
+}
+
+# Parse endpoint with per-IP rate limiting
+location = /download/api/parse {
+    limit_req zone=video_dl_parse burst=8 nodelay;
+    limit_req_status 429;
+    proxy_pass http://127.0.0.1:8210/api/parse;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_connect_timeout 5s;
+    proxy_send_timeout 60s;
+    proxy_read_timeout 60s;
+    client_max_body_size 16k;
+}
+
+# Media streaming / cover proxy / status / health (no limit_req to avoid blocking video Range requests)
+location ^~ /download/api/ {
+    proxy_pass http://127.0.0.1:8210/api/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_request_buffering off;
+    proxy_connect_timeout 5s;
+    proxy_send_timeout 300s;
+    proxy_read_timeout 300s;
+    client_max_body_size 16k;
+}
+
+location ^~ /download/ {
+    alias /opt/video-downloader-web/static/;
+    index index.html;
+    try_files $uri $uri/ /download/index.html;
+}

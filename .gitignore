@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+cookies.txt
+*.cookie
+*.cookies
+
+# Runtime & binaries
+media/
+bin/
+*.mp4
+*.webm
+*.mkv
+*.part
+*.ytdl
+
+# IDE & OS
+.DS_Store
+.vscode/
+.idea/
+*.log
